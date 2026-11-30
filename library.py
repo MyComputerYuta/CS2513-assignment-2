@@ -1,64 +1,125 @@
-from datetime import date, timedelta
+class LoanError(Exception):
+    """Raised when an item cannot be borrowed, returned, or renewed."""
+    pass
 
 
-class Item:
-    def __init__(self, item_id: int, title: str, loan_period_days: int):
-        self.item_id = item_id
-        self.title = title
-        self.loan_period = timedelta(days=loan_period_days)
-        self.checked_out_on: date | None = None
-        self.due_date: date | None = None
+class LibraryItem:
+    loan_period = 14
+    daily_fine = 0.0
+    fine_cap = 0.0
 
-    def check_out(self, date: date) -> bool:
-        if self.checked_out_on is not None:
-            return False
+    def __init__(self, item_id, title):
+        self._validate_text(item_id, "item_id")
+        self._validate_text(title, "title")
 
-        self.checked_out_on = date
-        self.due_date = date + self.loan_period
-        return True
+        self._item_id = item_id
+        self._title = title
+        self._borrow_date = None
+        self._due_date = None
 
-    def check_in(self, date: date) -> float:
-        if self.checked_out_on is None or self.due_date is None:
-            raise ValueError("This item is not checked out.")
+    @staticmethod
+    def _validate_text(value, field_name):
+        if not isinstance(value, str):
+            raise TypeError(f"{field_name} must be a string")
+        if not value.strip():
+            raise ValueError(f"{field_name} cannot be empty")
 
-        days_late = max(0, (date - self.due_date).days)
-        fine = days_late * self.daily_fine
-        self.checked_out_on = None
-        self.due_date = None
-        return fine
+    @staticmethod
+    def _validate_date(date):
+        # bool is a subclass of int, but is not a valid day number here.
+        if isinstance(date, bool) or not isinstance(date, int):
+            raise TypeError("date must be a positive integer")
+        if date <= 0:
+            raise ValueError("date must be a positive integer")
 
     @property
-    def daily_fine(self) -> float:
-        raise NotImplementedError
+    def item_id(self):
+        return self._item_id
 
-    def display(self) -> None:
-        status = f"Checked out; due {self.due_date}" if self.due_date else "Available"
-        print(f"ID: {self.item_id} | Title: {self.title} | Status: {status}")
+    @property
+    def title(self):
+        return self._title
+
+    @title.setter
+    def title(self, value):
+        self._validate_text(value, "title")
+        self._title = value
+
+    @property
+    def is_on_loan(self):
+        return self._borrow_date is not None
+
+    def borrow(self, date):
+        self._validate_date(date)
+
+        if self.is_on_loan:
+            raise LoanError("Item is already on loan")
+
+        self._borrow_date = date
+        self._due_date = date + self.loan_period
+
+    def renew(self):
+        if not self.is_on_loan:
+            raise LoanError("Cannot renew an item that is not on loan")
+
+        self._due_date += self.loan_period
+
+    def return_item(self, date):
+        self._validate_date(date)
+
+        if not self.is_on_loan:
+            raise LoanError("Item is not on loan")
+        if date < self._borrow_date:
+            raise ValueError("Return date cannot be earlier than borrow date")
+
+        days_late = max(0, date - self._due_date)
+        fine = min(days_late * self.daily_fine, self.fine_cap)
+
+        self._borrow_date = None
+        self._due_date = None
+        return round(fine, 2)
+
+    def __str__(self):
+        details = f"{self.item_id}: {self.title}"
+        if self.is_on_loan:
+            details += " [on loan]"
+        return details
 
 
-class Book(Item):
-    def __init__(self, item_id: int, title: str, author: str):
-        super().__init__(item_id, title, loan_period_days=14)
+class Book(LibraryItem):
+    loan_period = 14
+    daily_fine = 0.20
+    fine_cap = 5.00
+
+    def __init__(self, item_id, title, author):
+        super().__init__(item_id, title)
+        self._validate_text(author, "author")
         self.author = author
 
-    @property
-    def daily_fine(self) -> float:
-        return 0.20
-
-    def display(self) -> None:
-        super().display()
-        print(f"Author: {self.author}")
+    def __str__(self):
+        details = f"{self.item_id}: {self.title} by {self.author}"
+        if self.is_on_loan:
+            details += " [on loan]"
+        return details
 
 
-class DVD(Item):
-    def __init__(self, item_id: int, title: str, length_hours: float):
-        super().__init__(item_id, title, loan_period_days=7)
-        self.length_hours = length_hours
+class DVD(LibraryItem):
+    loan_period = 7
+    daily_fine = 1.00
+    fine_cap = 10.00
 
-    @property
-    def daily_fine(self) -> float:
-        return 1.00
+    def __init__(self, item_id, title, runtime):
+        super().__init__(item_id, title)
 
-    def display(self) -> None:
-        super().display()
-        print(f"Length: {self.length_hours} hours")
+        if isinstance(runtime, bool) or not isinstance(runtime, int):
+            raise TypeError("runtime must be an integer")
+        if not 1 <= runtime <= 600:
+            raise ValueError("runtime must be from 1 to 600 minutes")
+
+        self.runtime = runtime
+
+    def __str__(self):
+        details = f"{self.item_id}: {self.title} ({self.runtime} min)"
+        if self.is_on_loan:
+            details += " [on loan]"
+        return details

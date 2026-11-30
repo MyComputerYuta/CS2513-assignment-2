@@ -37,10 +37,12 @@ List the names of every test that checks each requirement. Every requirement mus
 |    | test_all_space_author_raises_value_error |
 |    | test_book_inherits_library_item |
 | R9 | test_book_returned_one_day_late_is_fined_20_cent |
+|    | test_book_just_below_loan_fine_cap_is_4_euro_80_cent |
 |    | test_book_loan_fine_cap_is_5_euro |
 | R10 | test_dvd_runtime_is_integer |
 |    | test_dvd_runtime_is_from_1_to_600_inclusive |
 | R11 | test_dvd_returned_one_day_late_is_fined_1_euro |
+|    | test_dvd_just_below_loan_fine_cap_is_9_euro |
 |    | test_dvd_loan_fine_cap_is_10_euro |
 | R12 | test_dvd_str_format |
 |    | test_book_str_format |

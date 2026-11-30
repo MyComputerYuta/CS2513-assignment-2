@@ -43,9 +43,14 @@ class TestBook(unittest.TestCase):
         fine = self.book.return_item(16)
         self.assertEqual(fine, 0.20)
 
+    def test_book_just_below_loan_fine_cap_is_4_euro_80_cent(self):
+        self.book.borrow(1)
+        fine = self.book.return_item(39)
+        self.assertEqual(fine, 4.80)
+
     def test_book_loan_fine_cap_is_5_euro(self):
         self.book.borrow(1)
-        fine = self.book.return_item(10000)
+        fine = self.book.return_item(40)
         self.assertEqual(fine, 5.00)
                  
     # R7
@@ -58,7 +63,7 @@ class TestBook(unittest.TestCase):
     def test_book_str_format(self):
         self.assertEqual(str(self.book), self.book.item_id + ": " + self.book.title + " by " + self.book.author)
         self.book.borrow(1)
-        self.assertEqual(str(self.book), self.book.item_id + ": " + self.book.title + " by " + self.book.author + "[on loan]")
+        self.assertEqual(str(self.book), self.book.item_id + ": " + self.book.title + " by " + self.book.author + " [on loan]")
 
     # R13
     def test_book_returned_in_29_days_renewed_once_should_be_fined_20_cent(self):
@@ -93,9 +98,14 @@ class TestDVD(unittest.TestCase):
         fine = self.dvd.return_item(9)
         self.assertEqual(fine, 1.00)
 
+    def test_dvd_just_below_loan_fine_cap_is_9_euro(self):
+        self.dvd.borrow(1)
+        fine = self.dvd.return_item(17)
+        self.assertEqual(fine, 9.00)
+
     def test_dvd_loan_fine_cap_is_10_euro(self):
         self.dvd.borrow(1)
-        fine = self.dvd.return_item(10000)
+        fine = self.dvd.return_item(18)
         self.assertEqual(fine, 10.00)
                  
     # R7
@@ -108,7 +118,7 @@ class TestDVD(unittest.TestCase):
     def test_dvd_str_format(self):
         self.assertEqual(str(self.dvd), self.dvd.item_id + ": " + self.dvd.title + " (" + str(self.dvd.runtime) + " min)")
         self.dvd.borrow(1)
-        self.assertEqual(str(self.dvd), self.dvd.item_id + ": " + self.dvd.title + " (" + str(self.dvd.runtime) + " min)[on loan]")
+        self.assertEqual(str(self.dvd), self.dvd.item_id + ": " + self.dvd.title + " (" + str(self.dvd.runtime) + " min) [on loan]")
 
     # R13
     def test_dvd_returned_in_15_days_renewed_once_should_be_fined_1_euro(self):
